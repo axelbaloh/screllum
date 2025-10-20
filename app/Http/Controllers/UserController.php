@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreCommentRequest;
-use App\Http\Requests\UpdateCommentRequest;
-use App\Http\Requests\UpdateEpicRequest;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
 
@@ -29,9 +28,9 @@ class UserController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreCommentRequest $request)
+    public function store(Request $request)
     {
-        //
+
     }
 
     /**
@@ -65,4 +64,39 @@ class UserController extends Controller
     {
         //
     }
+
+    public function login_form(){
+        return view('auth.connection');
+    }
+    public function login(Request $request)
+    {
+
+        $data = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
+
+        $success = Auth::attempt($data);
+
+        if (! $success) {
+            return back()
+                ->withInput(['email' => $request->input('email')])
+                ->withErrors(['email' => 'Wrong credentials']);
+        }
+
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('project.list'));
+    }
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('project.index');
+    }
 }
+
+
