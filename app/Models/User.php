@@ -53,7 +53,8 @@ class User extends Authenticatable
     {
         // foreign pivot key is the user_id column on the pivot table,
         // related pivot key is the project_id column
-        return $this->belongsToMany(Project::class, 'projects_users', 'user_id', 'project_id');
+        return $this->belongsToMany(Project::class, 'projects_users', 'user_id', 'project_id')
+            ->withPivot('role_id');
     }
 
     public function userstories()

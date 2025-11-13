@@ -20,11 +20,16 @@ class Project extends Model
         return $this->hasMany(Epic::class, 'project_id');
     }
 
+    public function sprints()
+    {
+        return $this->hasMany(Sprint::class, 'project_id');
+    }
 
     public function users()
     {
         // foreign pivot key is the project_id column on the pivot table,
         // related pivot key is the user_id column
-        return $this->belongsToMany(User::class, 'projects_users', 'project_id', 'user_id');
+        return $this->belongsToMany(User::class, 'projects_users', 'project_id', 'user_id')
+            ->withPivot('role_id');
     }
 }

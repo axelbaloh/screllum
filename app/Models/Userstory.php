@@ -14,14 +14,15 @@ class Userstory extends Model
         'epic_id',
     ];
 
-    public function epic() 
+    public function epic()
     {
         return $this->belongsTo(Epic::class, 'epic_id', 'epic_id');
     }
 
     public function sprints()
     {
-        return $this->belongsToMany(Sprint::class, 'userstories_sprints', 'story_id', 'sprint_id');
+        return $this->belongsToMany(Sprint::class, 'userstories_sprints', 'story_id', 'sprint_id')
+            ->withPivot('state_id');
     }
 
     public function users()
