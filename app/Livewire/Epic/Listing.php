@@ -4,6 +4,7 @@ namespace App\Livewire\Epic;
 
 use App\Models\Epic;
 use App\Models\Project;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -26,6 +27,7 @@ class Listing extends Component
 
         return view('livewire.epic.listing', [
             'epics' => $epics,
+            'canManageEpic' => Gate::allows('update', [Epic::class, $this->project]),
         ]);
     }
 
@@ -36,6 +38,7 @@ class Listing extends Component
 
     public function editEpic(int $epicId)
     {
+        Gate::authorize('update', [Epic::class, $this->project]);
         $this->editingEpicId = $epicId;
         $this->showEpicForm = 'edit';
         $this->openDropdownEpicId = null;
@@ -50,6 +53,7 @@ class Listing extends Component
 
     public function deleteEpic(int $epicId)
     {
+        Gate::authorize('delete', [Epic::class, $this->project]);
         $epic = Epic::find($epicId);
         if ($epic) {
             $epic->delete();

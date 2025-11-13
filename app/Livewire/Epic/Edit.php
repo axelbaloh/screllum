@@ -10,22 +10,20 @@ class Edit extends Component
     public EpicForm $form;
 
     public int $epicId;
-
-    public function mount(int $epicId)
-    {
-        // Initialize the form with the selected epic
-        $this->form->setEpic($epicId);
-    }
+    private bool $initialized = false;
 
     public function render()
     {
+        if (!$this->initialized) {
+            $this->form->setEpic($this->epicId);
+            $this->initialized = true;
+        }
         return view('livewire.epic.edit');
     }
 
     public function edit()
     {
         $this->form->save();
-        // Notify parent to refresh and close the modal
         $this->dispatch('epic-updated');
     }
 }
