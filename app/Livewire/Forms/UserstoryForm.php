@@ -37,8 +37,11 @@ class UserstoryForm extends Form
         $userstory = $this->story_id ? Userstory::find($this->story_id) : new Userstory;
         $userstory->fill($this->pull());
         $userstory->save();
+
+        // Store the story_id for use after save (e.g., sprint assignment)
+        $this->story_id = $userstory->story_id;
     }
-    
+
     public function messages()
     {
         return [

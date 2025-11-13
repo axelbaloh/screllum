@@ -1,21 +1,23 @@
 <div>
-    <ul class="space-y-2 flex">
+    <ul class="flex flex-nowrap gap-4">
         @foreach ($epics as $epic)
-            <li class="border p-2 rounded flex flex-col m-2 p-4 relative" style="background-color: {{ $epic->color ?? '#f9fafb' }}">
-                <p class="font-semibold text-center">{{ $epic->name }}</p>
-                <div class="flex gap-1">
+            <li class="border p-2 rounded flex flex-col p-4 relative flex-shrink-0" style="background-color: {{ $epic->color ?? '#f9fafb' }}; width: 300px;">
+                <p class="font-semibold text-center mb-3">{{ $epic->name }}</p>
+                <div class="flex gap-1 justify-center items-center mb-3">
                     <button wire:click="viewEpicDetail({{ $epic->epic_id }})" class="border bg-gray-100 rounded p-1 hover:bg-gray-200">Detail</button>
                     <button wire:click="createUserstory({{ $epic->epic_id }})" class="border bg-gray-100 rounded p-1 hover:bg-gray-200">Nouvelle Userstory</button>
-                    <div class="relative">
-                        <button wire:click="toggleDropdown({{ $epic->epic_id }})" class="border bg-gray-100 rounded px-2 hover:bg-gray-200">...</button>
-                        @if ($openDropdownEpicId === $epic->epic_id)
-                            <div class="absolute right-0 mt-1 w-48 bg-white border rounded-lg shadow-lg z-10">
-                                <button wire:click="editEpic({{ $epic->epic_id }})" class="block w-full text-left px-4 py-2 hover:bg-gray-100 rounded-t-lg">Modifier
-                                </button>
-                                <button wire:click="deleteEpic({{ $epic->epic_id }})" class="block w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 rounded-b-lg">Supprimer</button>
-                            </div>
-                        @endif
-                    </div>
+                    @if($canManageEpic)
+                        <div class="relative">
+                            <button wire:click="toggleDropdown({{ $epic->epic_id }})" class="border bg-gray-100 rounded px-2 hover:bg-gray-200">...</button>
+                            @if ($openDropdownEpicId === $epic->epic_id)
+                                <div class="absolute right-0 mt-1 w-48 bg-white border rounded-lg shadow-lg z-10">
+                                    <button wire:click="editEpic({{ $epic->epic_id }})" class="block w-full text-left px-4 py-2 hover:bg-gray-100 rounded-t-lg">Modifier
+                                    </button>
+                                    <button wire:click="deleteEpic({{ $epic->epic_id }})" class="block w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 rounded-b-lg">Supprimer</button>
+                                </div>
+                            @endif
+                        </div>
+                    @endif
                 </div>
                 <div class="pl-2 mt-2 bg-gray-50 rounded">
                     <livewire:userstory.listing :epic="$epic" :key="'userstory-listing-' . $epic->epic_id" />

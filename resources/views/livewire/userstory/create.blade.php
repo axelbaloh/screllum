@@ -17,6 +17,27 @@
                 <span class="text-red-500 block text-sm">{{ $message }}</span>
             @enderror
         </p>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium mb-1">Sprint</label>
+                <select class="border rounded px-3 py-2 w-full" wire:model="assign_sprint_id">
+                    <option value="">— Aucun sprint —</option>
+                    @foreach ($sprints as $s)
+                        <option value="{{ $s->sprint_id }}">{{ $s->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">État dans le sprint</label>
+                <select class="border rounded px-3 py-2 w-full" wire:model="assign_state_id">
+                    @foreach ($states as $st)
+                        <option value="{{ $st->state_id }}">{{ ucfirst($st->name) }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+
         <button class="border bg-blue-500 text-white font-semibold rounded px-4 py-2 hover:bg-blue-600" type="submit">Créer</button>
     </form>
 </div>

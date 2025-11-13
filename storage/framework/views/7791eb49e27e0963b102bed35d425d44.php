@@ -1,21 +1,23 @@
 <div>
-    <ul class="space-y-2 flex">
+    <ul class="flex flex-nowrap gap-4">
         <!--[if BLOCK]><![endif]--><?php $__currentLoopData = $epics; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $epic): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            <li class="border p-2 rounded flex flex-col m-2 p-4 relative" style="background-color: <?php echo e($epic->color ?? '#f9fafb'); ?>">
-                <p class="font-semibold text-center"><?php echo e($epic->name); ?></p>
-                <div class="flex gap-1">
+            <li class="border p-2 rounded flex flex-col p-4 relative flex-shrink-0" style="background-color: <?php echo e($epic->color ?? '#f9fafb'); ?>; width: 300px;">
+                <p class="font-semibold text-center mb-3"><?php echo e($epic->name); ?></p>
+                <div class="flex gap-1 justify-center items-center mb-3">
                     <button wire:click="viewEpicDetail(<?php echo e($epic->epic_id); ?>)" class="border bg-gray-100 rounded p-1 hover:bg-gray-200">Detail</button>
                     <button wire:click="createUserstory(<?php echo e($epic->epic_id); ?>)" class="border bg-gray-100 rounded p-1 hover:bg-gray-200">Nouvelle Userstory</button>
-                    <div class="relative">
-                        <button wire:click="toggleDropdown(<?php echo e($epic->epic_id); ?>)" class="border bg-gray-100 rounded px-2 hover:bg-gray-200">...</button>
-                        <!--[if BLOCK]><![endif]--><?php if($openDropdownEpicId === $epic->epic_id): ?>
-                            <div class="absolute right-0 mt-1 w-48 bg-white border rounded-lg shadow-lg z-10">
-                                <button wire:click="editEpic(<?php echo e($epic->epic_id); ?>)" class="block w-full text-left px-4 py-2 hover:bg-gray-100 rounded-t-lg">Modifier
-                                </button>
-                                <button wire:click="deleteEpic(<?php echo e($epic->epic_id); ?>)" class="block w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 rounded-b-lg">Supprimer</button>
-                            </div>
-                        <?php endif; ?><!--[if ENDBLOCK]><![endif]-->
-                    </div>
+                    <!--[if BLOCK]><![endif]--><?php if($canManageEpic): ?>
+                        <div class="relative">
+                            <button wire:click="toggleDropdown(<?php echo e($epic->epic_id); ?>)" class="border bg-gray-100 rounded px-2 hover:bg-gray-200">...</button>
+                            <!--[if BLOCK]><![endif]--><?php if($openDropdownEpicId === $epic->epic_id): ?>
+                                <div class="absolute right-0 mt-1 w-48 bg-white border rounded-lg shadow-lg z-10">
+                                    <button wire:click="editEpic(<?php echo e($epic->epic_id); ?>)" class="block w-full text-left px-4 py-2 hover:bg-gray-100 rounded-t-lg">Modifier
+                                    </button>
+                                    <button wire:click="deleteEpic(<?php echo e($epic->epic_id); ?>)" class="block w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 rounded-b-lg">Supprimer</button>
+                                </div>
+                            <?php endif; ?><!--[if ENDBLOCK]><![endif]-->
+                        </div>
+                    <?php endif; ?><!--[if ENDBLOCK]><![endif]-->
                 </div>
                 <div class="pl-2 mt-2 bg-gray-50 rounded">
                     <?php
