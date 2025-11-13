@@ -35,17 +35,14 @@ class User extends Authenticatable
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * The attributes that should be cast.
      *
-     * @return array<string, string>
+     * @var array<string,string>
      */
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
-    }
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+        'password' => 'hashed',
+    ];
 
     public function comments()
     {
@@ -54,6 +51,8 @@ class User extends Authenticatable
 
     public function projects()
     {
+        // foreign pivot key is the user_id column on the pivot table,
+        // related pivot key is the project_id column
         return $this->belongsToMany(Project::class, 'projects_users', 'user_id', 'project_id');
     }
 

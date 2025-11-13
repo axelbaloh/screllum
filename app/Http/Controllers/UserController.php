@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\UpdateUserRequest;
+use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 
 class UserController extends Controller
@@ -30,7 +31,20 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'firstname' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:8|confirmed',
+        ]);
 
+        $data['password'] = Hash::make($data['password']); // 🔐 hachage du mot de passe
+
+        $user = User::create($data);
+
+        Auth::login($user);
+
+        return redirect()->route('projects');
     }
 
     /**
@@ -86,7 +100,7 @@ class UserController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('project.list'));
+        return redirect()->intended(route('projects'));
     }
 
     public function logout(Request $request)
@@ -95,7 +109,7 @@ class UserController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('project.index');
+        return redirect()->route('welcome');
     }
 }
 

@@ -6,8 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Sprint extends Model
 {
+    protected $primaryKey = 'sprint_id';
+
     public function userstories()
     {
-        return $this->belongsToMany(Userstory::class, 'userstories_sprints', 'story_id', 'sprint_id');
+        return $this->belongsToMany(Userstory::class, 'userstories_sprints', 'sprint_id', 'story_id');
     }
+
 }

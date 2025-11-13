@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Livewire\Epic;
+
+use App\Models\Epic;
+use App\Models\Project;
+use Livewire\Attributes\On;
+use Livewire\Component;
+
+class Listing extends Component
+{
+    public Project $project;
+
+    public $showEpicForm = null;
+    public ?int $editingEpicId = null;
+    public ?int $openDropdownEpicId = null;
+    public $showEpicDetail = false;
+    public $selectedEpic = null;
+
+    public $showUserstoryForm = null;
+    public ?int $editingUserstoryEpicId = null;
+
+    public function render()
+    {
+        $epics = $this->project->epics()->with(['userstories.sprints'])->get();
+
+        return view('livewire.epic.listing', [
+            'epics' => $epics,
+        ]);
+    }
+
+    public function toggleDropdown(int $epicId)
+    {
+        $this->openDropdownEpicId = $this->openDropdownEpicId === $epicId ? null : $epicId;
+    }
+
+    public function editEpic(int $epicId)
+    {
+        $this->editingEpicId = $epicId;
+        $this->showEpicForm = 'edit';
+        $this->openDropdownEpicId = null;
+    }
+
+    #[On(['epic-created', 'epic-updated'])]
+    public function refreshEpics()
+    {
+        // Rafraîchit automatiquement la liste via render()
+        $this->showEpicForm = null;
+    }
+
+    public function deleteEpic(int $epicId)
+    {
+        $epic = Epic::find($epicId);
+        if ($epic) {
+            $epic->delete();
+            $this->openDropdownEpicId = null;
+            $this->selectedEpic = null;
+            $this->showEpicDetail = false;
+        }
+    }
+
+    public function viewEpicDetail(int $epicId)
+    {
+        $this->selectedEpic = Epic::with('userstories')->find($epicId);
+        $this->showEpicDetail = true;
+        $this->openDropdownEpicId = null;
+    }
+
+    public function createUserstory(int $epicId)
+    {
+        $this->editingUserstoryEpicId = $epicId;
+        $this->showUserstoryForm = 'create';
+    }
+
+    #[On(['userstory-created', 'userstory-updated'])]
+    public function closeUserstoryForm()
+    {
+        $this->showUserstoryForm = null;
+    }
+}

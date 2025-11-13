@@ -6,9 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class Userstory extends Model
 {
+    protected $primaryKey = 'story_id';
+
+    protected $fillable = [
+        'name',
+        'description',
+        'epic_id',
+    ];
+
     public function epic() 
     {
-        return $this->belongsTo(Epic::class);
+        return $this->belongsTo(Epic::class, 'epic_id', 'epic_id');
     }
 
     public function sprints()
@@ -18,11 +26,11 @@ class Userstory extends Model
 
     public function users()
     {
-        return $this->belongsToMany(User::class, 'users_userstories', 'user_id', 'story_id');
+        return $this->belongsToMany(User::class, 'users_userstories', 'story_id', 'user_id');
     }
 
     public function comments()
     {
-        return $this->hasMany(Comment::class);
+        return $this->hasMany(Comment::class, 'story_id');
     }
 }

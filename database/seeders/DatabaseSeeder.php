@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -20,5 +21,11 @@ class DatabaseSeeder extends Seeder
             'firstname' => 'axel',
             'email' => 'axel.baloh@gmail.com',
         ]);
+
+        $this->call([
+            RoleSeeder::class,
+            ProjectSeeder::class,
+        ]);
+
     }
 }

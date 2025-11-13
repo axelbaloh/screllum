@@ -10,17 +10,17 @@ class Comment extends Model
         'content',
     ];
 
-    public function epic() 
+    public function epic()
     {
-        return $this->belongsTo(Epic::class);
+        return $this->belongsTo(Epic::class, 'epic_id', 'epic_id');
     }
 
-    public function userstory() 
+    public function userstory()
     {
-        return $this->belongsTo(Userstory::class);
+        return $this->belongsTo(Userstory::class, 'story_id', 'story_id');
     }
 
-    public function user() 
+    public function user()
     {
         return $this->belongsTo(User::class);
     }
