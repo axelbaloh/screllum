@@ -4,6 +4,7 @@ namespace App\Livewire\Epic;
 
 use App\Models\Epic;
 use App\Models\Project;
+use App\Models\Userstory;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -28,6 +29,7 @@ class Listing extends Component
         return view('livewire.epic.listing', [
             'epics' => $epics,
             'canManageEpic' => Gate::allows('update', [Epic::class, $this->project]),
+            'canCreateUserstory' => Gate::allows('create', [Userstory::class, $this->project]),
         ]);
     }
 
@@ -72,6 +74,7 @@ class Listing extends Component
 
     public function createUserstory(int $epicId)
     {
+        Gate::authorize('create', [Userstory::class, $this->project]);
         $this->editingUserstoryEpicId = $epicId;
         $this->showUserstoryForm = 'create';
     }

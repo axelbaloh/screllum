@@ -7,6 +7,8 @@ use App\Livewire\Forms\UserstoryForm;
 use App\Models\Epic;
 use App\Models\State;
 use App\Models\Userstory;
+use App\Models\Project;
+use Illuminate\Support\Facades\Gate;
 
 class Create extends Component
 {
@@ -34,6 +36,9 @@ class Create extends Component
 
     public function create()
     {
+        $epic = Epic::findOrFail($this->epicId);
+        Gate::authorize('create', [Userstory::class, $epic->project]);
+
         $this->form->save();
 
         // Assign to sprint if selected

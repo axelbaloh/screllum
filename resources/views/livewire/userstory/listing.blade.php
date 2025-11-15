@@ -36,14 +36,16 @@
                 <h2 class="text-2xl font-bold mb-4">{{ $selectedUserstory->name }}</h2>
 
                 <!-- Action buttons -->
-                <div class="flex gap-2 mb-4">
-                    <button wire:click="editUserstory({{ $selectedUserstory->story_id }})" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
-                        Modifier
-                    </button>
-                    <button wire:click="deleteUserstory({{ $selectedUserstory->story_id }})" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600">
-                        Supprimer
-                    </button>
-                </div>
+                @if($canManageUserstory)
+                    <div class="flex gap-2 mb-4">
+                        <button wire:click="editUserstory({{ $selectedUserstory->story_id }})" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
+                            Modifier
+                        </button>
+                        <button wire:click="deleteUserstory({{ $selectedUserstory->story_id }})" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600">
+                            Supprimer
+                        </button>
+                    </div>
+                @endif
 
                 <div class="space-y-4">
                     <div>

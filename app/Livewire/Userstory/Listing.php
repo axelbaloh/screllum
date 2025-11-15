@@ -6,6 +6,7 @@ use App\Models\Epic;
 use App\Models\Userstory;
 use Livewire\Component;
 use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Gate;
 
 class Listing extends Component
 {
@@ -22,11 +23,13 @@ class Listing extends Component
 
         return view('livewire.userstory.listing', [
             'userstories' => $userstories,
+            'canManageUserstory' => Gate::allows('create', [Userstory::class, $this->epic->project]),
         ]);
     }
 
     public function createUserstory()
     {
+        Gate::authorize('create', [Userstory::class, $this->epic->project]);
         $this->showUserstoryForm = 'create';
     }
 
@@ -38,6 +41,7 @@ class Listing extends Component
 
     public function editUserstory(int $storyId)
     {
+        Gate::authorize('update', [Userstory::class, $this->epic->project]);
         $this->editingStoryId = $storyId;
         $this->showUserstoryForm = 'edit';
         $this->showUserstoryDetail = false;
@@ -45,6 +49,7 @@ class Listing extends Component
 
     public function deleteUserstory(int $storyId)
     {
+        Gate::authorize('delete', [Userstory::class, $this->epic->project]);
         $userstory = Userstory::find($storyId);
         if ($userstory) {
             $userstory->delete();

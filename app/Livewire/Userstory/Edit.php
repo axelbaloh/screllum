@@ -6,6 +6,7 @@ use Livewire\Component;
 use App\Livewire\Forms\UserstoryForm;
 use App\Models\Userstory;
 use App\Models\State;
+use Illuminate\Support\Facades\Gate;
 
 class Edit extends Component
 {
@@ -40,6 +41,9 @@ class Edit extends Component
 
     public function edit()
     {
+        $story = Userstory::with('epic.project')->findOrFail($this->storyId);
+        Gate::authorize('update', [Userstory::class, $story->epic->project]);
+
         $this->form->save();
 
         // Update sprint assignment (single sprint selection semantics)

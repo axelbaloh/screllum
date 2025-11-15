@@ -10,8 +10,10 @@ use Illuminate\Support\Uri;
 use Livewire\Livewire;
 use App\Models\Epic;
 use App\Models\Sprint;
+use App\Models\Userstory;
 use App\Policies\EpicPolicy;
 use App\Policies\SprintPolicy;
+use App\Policies\UserstoryPolicy;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -36,5 +38,6 @@ class AppServiceProvider extends ServiceProvider
         // Register policies
         Gate::policy(Epic::class, EpicPolicy::class);
         Gate::policy(Sprint::class, SprintPolicy::class);
+        Gate::policy(Userstory::class, UserstoryPolicy::class);
     }
 }

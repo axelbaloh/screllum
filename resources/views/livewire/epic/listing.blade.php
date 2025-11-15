@@ -5,7 +5,9 @@
                 <p class="font-semibold text-center mb-3">{{ $epic->name }}</p>
                 <div class="flex gap-1 justify-center items-center mb-3">
                     <button wire:click="viewEpicDetail({{ $epic->epic_id }})" class="border bg-gray-100 rounded p-1 hover:bg-gray-200">Detail</button>
-                    <button wire:click="createUserstory({{ $epic->epic_id }})" class="border bg-gray-100 rounded p-1 hover:bg-gray-200">Nouvelle Userstory</button>
+                    @if($canCreateUserstory)
+                        <button wire:click="createUserstory({{ $epic->epic_id }})" class="border bg-gray-100 rounded p-1 hover:bg-gray-200">Nouvelle Userstory</button>
+                    @endif
                     @if($canManageEpic)
                         <div class="relative">
                             <button wire:click="toggleDropdown({{ $epic->epic_id }})" class="border bg-gray-100 rounded px-2 hover:bg-gray-200">...</button>
