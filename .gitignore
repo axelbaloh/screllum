@@ -3,6 +3,7 @@
 .env
 .env.backup
 .env.production
+.env.docker
 .phpactor.json
 .phpunit.result.cache
 /.fleet
@@ -22,3 +23,14 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Docker files (non nécessaires pour Plesk)
+Dockerfile
+docker-compose.yml
+/docker/
+README-DOCKER.md
+
+# Plesk specific
+/.last_build_id
+/.plesk_cron
+/logs/
