@@ -11,9 +11,11 @@ use Livewire\Livewire;
 use App\Models\Epic;
 use App\Models\Sprint;
 use App\Models\Userstory;
+use App\Models\Comment;
 use App\Policies\EpicPolicy;
 use App\Policies\SprintPolicy;
 use App\Policies\UserstoryPolicy;
+use App\Policies\CommentPolicy;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -39,5 +41,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Epic::class, EpicPolicy::class);
         Gate::policy(Sprint::class, SprintPolicy::class);
         Gate::policy(Userstory::class, UserstoryPolicy::class);
+        Gate::policy(Comment::class, CommentPolicy::class);
     }
 }

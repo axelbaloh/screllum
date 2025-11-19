@@ -4,8 +4,11 @@ namespace App\Livewire\Comment;
 
 use Livewire\Component;
 use App\Models\Comment;
+use App\Models\Epic;
+use App\Models\Userstory;
 use Livewire\Attributes\On;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class Listing extends Component
 {
@@ -26,15 +29,42 @@ class Listing extends Component
             $query->where('story_id', $this->storyId);
         }
 
-        $comments = $query->orderBy('created_at', 'desc')->get();
+        $comments = $query->orderBy('updated_at', 'desc')->get();
+
+        // Déterminer le projet pour vérifier les permissions
+        $project = null;
+        if ($this->epicId) {
+            $epic = Epic::with('project')->find($this->epicId);
+            $project = optional($epic)->project;
+        } elseif ($this->storyId) {
+            $story = Userstory::with('epic.project')->find($this->storyId);
+            $project = optional(optional($story)->epic)->project;
+        }
+
+        $canCreateComment = $project ? Gate::allows('create', [Comment::class, $project]) : false;
 
         return view('livewire.comment.listing', [
-            'comments' => $comments
+            'comments' => $comments,
+            'canCreateComment' => $canCreateComment
         ]);
     }
 
     public function createComment()
     {
+        // Vérifier les permissions
+        $project = null;
+        if ($this->epicId) {
+            $epic = Epic::with('project')->find($this->epicId);
+            $project = optional($epic)->project;
+        } elseif ($this->storyId) {
+            $story = Userstory::with('epic.project')->find($this->storyId);
+            $project = optional(optional($story)->epic)->project;
+        }
+
+        if ($project) {
+            Gate::authorize('create', [Comment::class, $project]);
+        }
+
         $this->showCommentForm = 'create';
     }
 
@@ -52,8 +82,8 @@ class Listing extends Component
     public function editComment(int $commentId)
     {
         $comment = Comment::find($commentId);
-        // Vérifier que l'utilisateur est le propriétaire
-        if ($comment && $comment->user_id === Auth::id()) {
+        if ($comment) {
+            Gate::authorize('update', $comment);
             $this->editingCommentId = $commentId;
             $this->showCommentForm = 'edit';
             $this->openDropdownCommentId = null;
@@ -70,8 +100,8 @@ class Listing extends Component
     public function deleteComment(int $commentId)
     {
         $comment = Comment::find($commentId);
-        // Vérifier que l'utilisateur est le propriétaire
-        if ($comment && $comment->user_id === Auth::id()) {
+        if ($comment) {
+            Gate::authorize('delete', $comment);
             $comment->delete();
         }
         $this->openDropdownCommentId = null;

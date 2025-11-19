@@ -1,8 +1,13 @@
 <div>
     <ul class="m-1 text-sm flex flex-col justify-center items-center">
         @forelse ($userstories as $story)
+            @php
+                $matchStory = !empty($search) && stripos($story->name, $search) !== false;
+            @endphp
             <li>
-                <button wire:click="viewUserstoryDetail({{ $story->story_id }})" class="border bg-blue-900 text-gray-50 font-semibold rounded m-3 p-2 hover:bg-gray-700">
+                <button
+                    wire:click="viewUserstoryDetail({{ $story->story_id }})"
+                    class="border bg-blue-900 text-gray-50 font-semibold rounded m-3 p-2 hover:bg-gray-700 {{ $matchStory ? 'ring-4 ring-green-400' : '' }}">
                     {{ $story->name }}
                 </button>
             </li>
@@ -69,6 +74,58 @@
                         @else
                             <p class="text-gray-500 italic">Aucun sprint</p>
                         @endif
+                    </div>
+
+                    <div>
+                        <h3 class="font-semibold text-gray-700 mb-2">Membres assignés</h3>
+
+                        {{-- Liste des membres déjà assignés --}}
+                        @if($selectedUserstory->users->count() > 0)
+                            <div class="flex flex-wrap gap-2 mb-3">
+                                @foreach($selectedUserstory->users as $user)
+                                    <span class="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
+                                        {{ $user->firstname }} {{ $user->name }}
+                                        <button wire:click="toggleUserAssignment({{ $user->id }})" class="text-blue-600 hover:text-blue-800 font-bold">
+                                            ×
+                                        </button>
+                                    </span>
+                                @endforeach
+                            </div>
+                        @else
+                            <p class="text-gray-500 italic text-sm mb-3">Aucun membre assigné</p>
+                        @endif
+
+                        {{-- Recherche de membres --}}
+                        <div class="relative">
+                            <input
+                                type="text"
+                                wire:model.live.debounce.300ms="searchUserTerm"
+                                placeholder="Rechercher un membre du projet..."
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                            >
+
+                            {{-- Liste déroulante des résultats --}}
+                            @if (count($searchResults) > 0)
+                                <div class="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                                    @foreach ($searchResults as $user)
+                                        <button
+                                            wire:click="toggleUserAssignment({{ $user->id }})"
+                                            class="w-full text-left px-4 py-2 hover:bg-blue-50 border-b last:border-b-0 flex items-center justify-between"
+                                        >
+                                            <div>
+                                                <div class="font-medium text-sm">{{ $user->firstname }} {{ $user->name }}</div>
+                                                <div class="text-xs text-gray-600">{{ $user->email }}</div>
+                                            </div>
+                                            @if(in_array($user->id, $assignedUsers))
+                                                <span class="text-green-600 text-sm">✓ Assigné</span>
+                                            @else
+                                                <span class="text-gray-400 text-sm">+ Assigner</span>
+                                            @endif
+                                        </button>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
                     </div>
                 </div>
             </div>

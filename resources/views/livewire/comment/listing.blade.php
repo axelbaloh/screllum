@@ -1,12 +1,14 @@
 <div>
     <div class="flex justify-between items-center mb-4">
         <h3 class="text-lg font-semibold">Commentaires</h3>
-        <button 
-            wire:click="createComment" 
-            class="border bg-blue-500 text-white rounded px-3 py-1 hover:bg-blue-600"
-        >
-            Ajouter un commentaire
-        </button>
+        @if($canCreateComment)
+            <button
+                wire:click="createComment"
+                class="border bg-blue-500 text-white rounded px-3 py-1 hover:bg-blue-600"
+            >
+                Ajouter un commentaire
+            </button>
+        @endif
     </div>
 
     {{-- Liste des commentaires --}}
@@ -16,27 +18,32 @@
                 <div class="flex justify-between items-start mb-2">
                     <div class="flex-1">
                         <span class="font-semibold text-sm">{{ $comment->user->firstname }} {{ $comment->user->name }}</span>
-                        <span class="text-xs text-gray-500 ml-2">{{ $comment->created_at->diffForHumans() }}</span>
+                        <span class="text-xs text-gray-500 ml-2">
+                            {{ $comment->updated_at->diffForHumans() }}
+                            @if($comment->updated_at->ne($comment->created_at))
+                                <span class="italic">(modifié)</span>
+                            @endif
+                        </span>
                     </div>
-                    
+
                     @if($comment->user_id === auth()->id())
                         <div class="relative">
-                            <button 
-                                wire:click="toggleDropdown({{ $comment->comment_id }})" 
+                            <button
+                                wire:click="toggleDropdown({{ $comment->comment_id }})"
                                 class="text-gray-600 hover:text-gray-900 px-2"
                             >
                                 ⋮
                             </button>
                             @if ($openDropdownCommentId === $comment->comment_id)
                                 <div class="absolute right-0 mt-1 w-32 bg-white border rounded-lg shadow-lg z-10">
-                                    <button 
-                                        wire:click="editComment({{ $comment->comment_id }})" 
+                                    <button
+                                        wire:click="editComment({{ $comment->comment_id }})"
                                         class="block w-full text-left px-3 py-2 hover:bg-gray-100 rounded-t-lg text-sm"
                                     >
                                         Modifier
                                     </button>
-                                    <button 
-                                        wire:click="deleteComment({{ $comment->comment_id }})" 
+                                    <button
+                                        wire:click="deleteComment({{ $comment->comment_id }})"
                                         class="block w-full text-left px-3 py-2 hover:bg-red-50 text-red-600 rounded-b-lg text-sm"
                                     >
                                         Supprimer

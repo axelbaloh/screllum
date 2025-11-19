@@ -4,6 +4,8 @@ namespace App\Livewire\Comment;
 
 use Livewire\Component;
 use App\Livewire\Forms\CommentForm;
+use App\Models\Comment;
+use Illuminate\Support\Facades\Gate;
 
 class Edit extends Component
 {
@@ -22,6 +24,9 @@ class Edit extends Component
 
     public function edit()
     {
+        $comment = Comment::findOrFail($this->commentId);
+        Gate::authorize('update', $comment);
+
         $this->form->save();
         $this->dispatch('comment-updated');
     }

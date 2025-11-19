@@ -6,7 +6,7 @@
     <title>Screllum | Connexion</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-blue-900 flex flex-col min-h-screen"></body>
+<body class="bg-blue-900 flex flex-col min-h-screen">
     <main class="flex flex-1 flex-col justify-center items-center gap-3">
         <form class="flex flex-col items-center gap-3 p-6" action="{{ route('login') }}" method="POST">
             @csrf

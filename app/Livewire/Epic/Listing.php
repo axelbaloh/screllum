@@ -12,6 +12,7 @@ use Livewire\Component;
 class Listing extends Component
 {
     public Project $project;
+    public $search = '';
 
     public $showEpicForm = null;
     public ?int $editingEpicId = null;

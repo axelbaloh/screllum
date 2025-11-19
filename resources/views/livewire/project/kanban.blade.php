@@ -3,13 +3,42 @@
 <div class="flex flex-col">
 
     <div id="banderole-projet" class="flex items-center gap-3 bg-blue-900 border-y-5 border-gray-50 p-2">
-        <h2 class="text-3xl text-gray-50 m-1 flex-grow">{{ $project->title }}</h2>
+        <h2 class="text-3xl text-gray-50 m-1">{{ $project->title }}</h2>
+        <input
+            type="text"
+            wire:model.live="search"
+            placeholder="Rechercher epic ou userstory..."
+            class="flex-grow border bg-gray-50 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-white"
+        />
         @if($canCreateEpic)
             <button wire:click="createEpic" class="border bg-gray-50 text-blue-900 font-semibold rounded px-4 py-2 hover:bg-gray-200">Nouvelle Epic</button>
         @endif
         @if($canCreateSprint)
             <button wire:click="createSprint" class="border bg-gray-50 text-blue-900 font-semibold rounded px-4 py-2 hover:bg-gray-200">Nouveau Sprint</button>
         @endif
+
+        {{-- Membres du projet --}}
+        <div class="flex items-center gap-2">
+            <span class="text-gray-50 text-sm font-semibold">{{ $members->count() }} membre{{ $members->count() > 1 ? 's' : '' }}</span>
+            <div class="flex -space-x-2">
+                @php
+                    $colors = ['bg-red-500', 'bg-blue-500', 'bg-green-500', 'bg-yellow-500', 'bg-purple-500', 'bg-pink-500', 'bg-indigo-500', 'bg-teal-500', 'bg-orange-500', 'bg-cyan-500'];
+                    $displayedMembers = $members->take(4);
+                    $remainingCount = max(0, $members->count() - 4);
+                @endphp
+                @foreach($displayedMembers as $index => $member)
+                    <div class="w-8 h-8 rounded-full {{ $colors[$index % count($colors)] }} border-2 border-white flex items-center justify-center text-white text-sm font-bold" title="{{ $member->firstname }} {{ $member->name }}">
+                        {{ strtoupper($member->name[0]) }}
+                    </div>
+                @endforeach
+                @if($remainingCount > 0)
+                    <div class="w-8 h-8 rounded-full bg-gray-600 border-2 border-white flex items-center justify-center text-white text-xs font-bold" title="+{{ $remainingCount }} autre(s)">
+                        +{{ $remainingCount }}
+                    </div>
+                @endif
+            </div>
+        </div>
+
         <button wire:click="openShareModal" class="border bg-gray-50 text-blue-900 font-semibold rounded px-4 py-2 hover:bg-gray-200">Partager</button>
     </div>
 
@@ -23,7 +52,11 @@
                 </a>
                 <a href="{{ route('projects.kanban', $project->project_id) }}"
                     class="block px-4 py-2 rounded bg-blue-500 text-white">
-                    📊 Kanban - {{ $project->title }}
+                    📊 Kanban
+                </a>
+                <a href="{{ route('projects.roadmap', $project->project_id) }}"
+                    class="block px-4 py-2 rounded bg-white text-gray-700 hover:bg-gray-200">
+                    🗓️ Roadmap
                 </a>
             </nav>
         </aside>
@@ -33,7 +66,7 @@
             <div class="flex gap-8 items-start">
                 {{-- Epics Section --}}
                 <div class="flex-shrink-0 overflow-x-auto">
-                    <livewire:epic.listing :project="$project" :key="'epic-listing-' . $project->project_id" />
+                    <livewire:epic.listing :project="$project" :search="$search" :key="'epic-listing-' . $project->project_id" />
                 </div>
 
                 {{-- Sprints Section --}}

@@ -17,7 +17,7 @@ class Create extends Component
     public int $epicId;
     public $sprints = [];
     public $states = [];
-    public $assign_sprint_id = null;
+    public $assign_sprint_ids = [];
     public $assign_state_id = null;
     private bool $initialized = false;
 
@@ -26,9 +26,9 @@ class Create extends Component
         if (!$this->initialized) {
             $this->form->epic_id = $this->epicId;
             $this->states = State::orderBy('state_id')->get();
-            $this->assign_state_id = optional($this->states->first())->state_id;
+            $this->assign_state_id = $this->states->first()?->state_id;
             $epic = Epic::with('project.sprints')->find($this->epicId);
-            $this->sprints = optional(optional($epic)->project)->sprints ?? collect();
+            $this->sprints = $epic?->project?->sprints ?? collect();
             $this->initialized = true;
         }
         return view('livewire.userstory.create');
@@ -41,18 +41,16 @@ class Create extends Component
 
         $this->form->save();
 
-        // Assign to sprint if selected
-        if ($this->assign_sprint_id && $this->form->story_id) {
+        if (!empty($this->assign_sprint_ids) && $this->form->story_id) {
             $story = Userstory::find($this->form->story_id);
-            if ($story) {
-                $stateId = $this->assign_state_id ?: optional(State::orderBy('state_id')->first())->state_id;
-                $story->sprints()->attach($this->assign_sprint_id, ['state_id' => $stateId]);
-                // Notify board to refresh
-                $this->dispatch('sprint-board-refresh', sprintId: (int) $this->assign_sprint_id);
+            $stateId = $this->assign_state_id ?: State::orderBy('state_id')->first()?->state_id;
+
+            foreach ($this->assign_sprint_ids as $sprintId) {
+                $story->sprints()->attach($sprintId, ['state_id' => $stateId]);
+                $this->dispatch('sprint-board-refresh', sprintId: (int) $sprintId);
             }
         }
 
-        // Notify parent to refresh and close the modal
         $this->dispatch('userstory-created');
     }
 }

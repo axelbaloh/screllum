@@ -1,4 +1,13 @@
 <div>
+    <div class="mb-4">
+        <input
+            type="text"
+            wire:model.live="search"
+            placeholder="Rechercher un projet..."
+            class="border rounded px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+    </div>
+
     <p>
         <button class="border bg-gray-50 text-blue-900 font-semibold rounded m-3 p-2 hover:bg-gray-200" type="button" wire:click="$set('project_form', 'create')">Add new</button>
         @error('form.project_id')

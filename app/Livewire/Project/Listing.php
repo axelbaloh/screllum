@@ -12,12 +12,24 @@ class Listing extends Component
     public ProjectForm $form;
     public $project_form;
     public ?int $editingProjectId = null;
+    public $search = '';
+
     public function render()
     {
         if (!auth()->check()) {
             return view('livewire.project.listing', ['projects' => collect()]);
         }
-        $projects = auth()->user()->projects()->orderBy('updated_at', 'desc')->get();
+
+        $query = auth()->user()->projects()->orderBy('updated_at', 'desc');
+
+        if (!empty($this->search)) {
+            $query->where(function($q) {
+                $q->where('title', 'like', '%' . $this->search . '%')
+                  ->orWhere('description', 'like', '%' . $this->search . '%');
+            });
+        }
+
+        $projects = $query->get();
         return view('livewire.project.listing', ['projects' => $projects]);
     }
 

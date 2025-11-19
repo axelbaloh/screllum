@@ -3,6 +3,7 @@
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use App\Livewire\Project\Kanban;
+use App\Livewire\Project\Roadmap;
 
 
 Route::get('/', function () {
@@ -21,6 +22,7 @@ Route::group([
     Route::post('/logout', [UserController::class, 'logout'])->name('logout');
     Route::get('/project', fn () => view('livewire.project'))->name('projects');
     Route::get('/projects/{project}/kanban', Kanban::class)->name('projects.kanban');
+    Route::get('/projects/{project}/roadmap', Roadmap::class)->name('projects.roadmap');
 });
 
 

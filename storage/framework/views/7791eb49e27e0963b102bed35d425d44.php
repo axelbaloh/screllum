@@ -1,11 +1,16 @@
 <div>
     <ul class="flex flex-nowrap gap-4">
         <!--[if BLOCK]><![endif]--><?php $__currentLoopData = $epics; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $epic): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            <li class="border p-2 rounded flex flex-col p-4 relative flex-shrink-0" style="background-color: <?php echo e($epic->color ?? '#f9fafb'); ?>; width: 300px;">
+            <?php
+                $matchEpic = !empty($search) && stripos($epic->name, $search) !== false;
+            ?>
+            <li class="border p-2 rounded flex flex-col p-4 relative flex-shrink-0 <?php echo e($matchEpic ? 'ring-4 ring-green-400' : ''); ?>" style="background-color: <?php echo e($epic->color ?? '#f9fafb'); ?>; width: 300px;">
                 <p class="font-semibold text-center mb-3"><?php echo e($epic->name); ?></p>
                 <div class="flex gap-1 justify-center items-center mb-3">
                     <button wire:click="viewEpicDetail(<?php echo e($epic->epic_id); ?>)" class="border bg-gray-100 rounded p-1 hover:bg-gray-200">Detail</button>
-                    <button wire:click="createUserstory(<?php echo e($epic->epic_id); ?>)" class="border bg-gray-100 rounded p-1 hover:bg-gray-200">Nouvelle Userstory</button>
+                    <!--[if BLOCK]><![endif]--><?php if($canCreateUserstory): ?>
+                        <button wire:click="createUserstory(<?php echo e($epic->epic_id); ?>)" class="border bg-gray-100 rounded p-1 hover:bg-gray-200">Nouvelle Userstory</button>
+                    <?php endif; ?><!--[if ENDBLOCK]><![endif]-->
                     <!--[if BLOCK]><![endif]--><?php if($canManageEpic): ?>
                         <div class="relative">
                             <button wire:click="toggleDropdown(<?php echo e($epic->epic_id); ?>)" class="border bg-gray-100 rounded px-2 hover:bg-gray-200">...</button>
@@ -24,7 +29,7 @@
 $__split = function ($name, $params = []) {
     return [$name, $params];
 };
-[$__name, $__params] = $__split('userstory.listing', ['epic' => $epic]);
+[$__name, $__params] = $__split('userstory.listing', ['epic' => $epic,'search' => $search]);
 
 $__html = app('livewire')->mount($__name, $__params, 'userstory-listing-' . $epic->epic_id, $__slots ?? [], get_defined_vars());
 

@@ -18,18 +18,22 @@
             @enderror
         </p>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="space-y-4">
             <div>
-                <label class="block text-sm font-medium mb-1">Sprint</label>
-                <select class="border rounded px-3 py-2 w-full" wire:model="assign_sprint_id">
-                    <option value="">— Aucun sprint —</option>
-                    @foreach ($sprints as $s)
-                        <option value="{{ $s->sprint_id }}">{{ $s->name }}</option>
-                    @endforeach
-                </select>
+                <label class="block text-sm font-medium mb-2">Sprints (sélection multiple)</label>
+                <div class="border rounded px-3 py-2 space-y-2 max-h-40 overflow-y-auto">
+                    @forelse ($sprints as $s)
+                        <label class="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-1 rounded">
+                            <input type="checkbox" wire:model="assign_sprint_ids" value="{{ $s->sprint_id }}" class="rounded">
+                            <span class="text-sm">{{ $s->name }}</span>
+                        </label>
+                    @empty
+                        <p class="text-sm text-gray-400">Aucun sprint disponible</p>
+                    @endforelse
+                </div>
             </div>
             <div>
-                <label class="block text-sm font-medium mb-1">État dans le sprint</label>
+                <label class="block text-sm font-medium mb-1">État dans les sprints</label>
                 <select class="border rounded px-3 py-2 w-full" wire:model="assign_state_id">
                     @foreach ($states as $st)
                         <option value="{{ $st->state_id }}">{{ ucfirst($st->name) }}</option>

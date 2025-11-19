@@ -21,16 +21,33 @@ class Kanban extends Component
     public $editingSprintId = null;
     public $openDropdownSprintId = null;
     public $showShareModal = false;
+    public $search = '';
 
     public function render()
     {
-        $epics = $this->project->epics()->with(['userstories.sprints'])->get();
+        $epicsQuery = $this->project->epics()->with(['userstories.sprints']);
+
+        if (!empty($this->search)) {
+            $epicsQuery->where(function($q) {
+                $q->where('name', 'like', '%' . $this->search . '%')
+                  ->orWhere('description', 'like', '%' . $this->search . '%')
+                  ->orWhereHas('userstories', function($uq) {
+                      $uq->where('name', 'like', '%' . $this->search . '%')
+                         ->orWhere('description', 'like', '%' . $this->search . '%');
+                  });
+            });
+        }
+
+        $epics = $epicsQuery->get();
 
         $sprints = $this->project->sprints()->get();
+
+        $members = $this->project->users()->get();
 
         return view('livewire.project.kanban', [
             'project' => $this->project,
             'sprints' => $sprints,
+            'members' => $members,
             'canCreateEpic' => Gate::allows('create', [Epic::class, $this->project]),
             'canCreateSprint' => Gate::allows('create', [Sprint::class, $this->project]),
             'canManageSprint' => Gate::allows('update', [Sprint::class, $this->project]),

@@ -3,13 +3,45 @@
 <div class="flex flex-col">
 
     <div id="banderole-projet" class="flex items-center gap-3 bg-blue-900 border-y-5 border-gray-50 p-2">
-        <h2 class="text-3xl text-gray-50 m-1 flex-grow"><?php echo e($project->title); ?></h2>
+        <h2 class="text-3xl text-gray-50 m-1"><?php echo e($project->title); ?></h2>
+        <input
+            type="text"
+            wire:model.live="search"
+            placeholder="Rechercher epic ou userstory..."
+            class="flex-grow border bg-gray-50 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-white"
+        />
         <!--[if BLOCK]><![endif]--><?php if($canCreateEpic): ?>
             <button wire:click="createEpic" class="border bg-gray-50 text-blue-900 font-semibold rounded px-4 py-2 hover:bg-gray-200">Nouvelle Epic</button>
         <?php endif; ?><!--[if ENDBLOCK]><![endif]-->
         <!--[if BLOCK]><![endif]--><?php if($canCreateSprint): ?>
             <button wire:click="createSprint" class="border bg-gray-50 text-blue-900 font-semibold rounded px-4 py-2 hover:bg-gray-200">Nouveau Sprint</button>
         <?php endif; ?><!--[if ENDBLOCK]><![endif]-->
+
+        
+        <div class="flex items-center gap-2">
+            <span class="text-gray-50 text-sm font-semibold"><?php echo e($members->count()); ?> membre<?php echo e($members->count() > 1 ? 's' : ''); ?></span>
+            <div class="flex -space-x-2">
+                <?php
+                    $colors = ['bg-red-500', 'bg-blue-500', 'bg-green-500', 'bg-yellow-500', 'bg-purple-500', 'bg-pink-500', 'bg-indigo-500', 'bg-teal-500', 'bg-orange-500', 'bg-cyan-500'];
+                ?>
+                <!--[if BLOCK]><![endif]--><?php $__currentLoopData = $members->take(4); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $member): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    <div class="w-8 h-8 rounded-full <?php echo e($colors[$index % count($colors)]); ?> border-2 border-white flex items-center justify-center text-white text-sm font-bold" title="<?php echo e($member->firstname); ?> <?php echo e($member->name); ?>">
+                        <?php echo e(strtoupper(substr($member->name, 0, 1))); ?>
+
+                    </div>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                <!--[if BLOCK]><![endif]--><?php if($members->count() > 4): ?>
+                    <div
+                        class="w-8 h-8 rounded-full bg-gray-600 border-2 border-white flex items-center justify-center text-white text-xs font-bold"
+                        title="+<?php echo e($members->count() - 4); ?> autre(s)"
+                    >
+                        +<?php echo e($members->count() - 4); ?>
+
+                    </div>
+                <?php endif; ?><!--[if ENDBLOCK]><![endif]-->
+            </div>
+        </div>
+
         <button wire:click="openShareModal" class="border bg-gray-50 text-blue-900 font-semibold rounded px-4 py-2 hover:bg-gray-200">Partager</button>
     </div>
 
@@ -23,8 +55,11 @@
                 </a>
                 <a href="<?php echo e(route('projects.kanban', $project->project_id)); ?>"
                     class="block px-4 py-2 rounded bg-blue-500 text-white">
-                    📊 Kanban - <?php echo e($project->title); ?>
-
+                    📊 Kanban
+                </a>
+                <a href="<?php echo e(route('projects.roadmap', $project->project_id)); ?>"
+                    class="block px-4 py-2 rounded bg-white text-gray-700 hover:bg-gray-200">
+                    🗓️ Roadmap
                 </a>
             </nav>
         </aside>
@@ -38,7 +73,7 @@
 $__split = function ($name, $params = []) {
     return [$name, $params];
 };
-[$__name, $__params] = $__split('epic.listing', ['project' => $project]);
+[$__name, $__params] = $__split('epic.listing', ['project' => $project,'search' => $search]);
 
 $__html = app('livewire')->mount($__name, $__params, 'epic-listing-' . $project->project_id, $__slots ?? [], get_defined_vars());
 

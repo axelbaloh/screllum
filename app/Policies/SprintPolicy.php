@@ -14,7 +14,7 @@ class SprintPolicy
             ->join('roles', 'projects_users.role_id', '=', 'roles.role_id')
             ->where('projects_users.user_id', $user->id)
             ->where('projects_users.project_id', $project->project_id)
-            ->whereIn('roles.name', ['admin', 'membre'])
+            ->where('roles.name', 'admin')
             ->exists();
     }
 
