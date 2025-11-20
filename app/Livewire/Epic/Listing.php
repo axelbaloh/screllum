@@ -85,7 +85,7 @@ class Listing extends Component
         $this->showUserstoryForm = 'create';
     }
 
-    #[On(['userstory-created', 'userstory-updated'])]
+    #[On(['userstory-created', 'userstory-updated', 'userstory-state-updated'])]
     public function closeUserstoryForm()
     {
         $this->showUserstoryForm = null;

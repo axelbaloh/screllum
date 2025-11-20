@@ -39,10 +39,20 @@ class Listing extends Component
     {
         $userstories = $this->epic->userstories()->with('sprints')->get();
 
+        // Vérifier que l'utilisateur n'est pas commentateur
+        $roleName = DB::table('projects_users')
+            ->join('roles', 'projects_users.role_id', '=', 'roles.role_id')
+            ->where('projects_users.project_id', $this->epic->project->project_id)
+            ->where('projects_users.user_id', auth()->id())
+            ->value('roles.name');
+
+        $canAssignUsers = $roleName !== 'commentateur';
+
         return view('livewire.userstory.listing', [
             'userstories' => $userstories,
             'canManageUserstory' => Gate::allows('create', [Userstory::class, $this->epic->project]),
             'canCreateComment' => Gate::allows('create', [Comment::class, $this->epic->project]),
+            'canAssignUsers' => $canAssignUsers,
         ]);
     }
 
@@ -137,9 +147,20 @@ class Listing extends Component
     {
         if (!$this->selectedUserstory) return;
 
+        // Vérifier que l'utilisateur connecté n'est pas commentateur
+        $currentUserRole = DB::table('projects_users')
+            ->join('roles', 'projects_users.role_id', '=', 'roles.role_id')
+            ->where('projects_users.project_id', $this->epic->project->project_id)
+            ->where('projects_users.user_id', auth()->id())
+            ->value('roles.name');
+
+        if ($currentUserRole === 'commentateur') {
+            return; // Bloquer silencieusement
+        }
+
         $story = Userstory::find($this->selectedUserstory->story_id);
 
-        // Vérifier si l'utilisateur est commentateur dans ce projet
+        // Vérifier si l'utilisateur à assigner est commentateur dans ce projet
         $roleName = DB::table('projects_users')
             ->join('roles', 'projects_users.role_id', '=', 'roles.role_id')
             ->where('projects_users.project_id', $this->epic->project->project_id)
