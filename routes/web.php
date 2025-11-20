@@ -24,6 +24,7 @@ Route::group([
     'middleware' => 'auth',
 ], function () {
     Route::post('/logout', [UserController::class, 'logout'])->name('logout');
+    Route::get('/profile', fn () => view('livewire.user.profile-page'))->name('profile');
     Route::get('/project', fn () => view('livewire.project'))->name('projects');
     Route::get('/projects/{project}/kanban', Kanban::class)->name('projects.kanban');
     Route::get('/projects/{project}/roadmap', Roadmap::class)->name('projects.roadmap');
