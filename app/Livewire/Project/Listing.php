@@ -12,6 +12,8 @@ class Listing extends Component
     public ProjectForm $form;
     public $project_form;
     public ?int $editingProjectId = null;
+    public ?int $detailProjectId = null;
+    public ?\App\Models\Project $detailProject = null;
     public $search = '';
 
     public function render()
@@ -25,7 +27,7 @@ class Listing extends Component
         if (!empty($this->search)) {
             $query->where(function($q) {
                 $q->where('title', 'like', '%' . $this->search . '%')
-                  ->orWhere('description', 'like', '%' . $this->search . '%');
+                ->orWhere('description', 'like', '%' . $this->search . '%');
             });
         }
 
@@ -51,6 +53,19 @@ class Listing extends Component
         // Store the selected project id and open the edit modal
         $this->editingProjectId = $projectId;
         $this->project_form = 'edit';
+    }
+
+    public function showDetail(int $projectId): void
+    {
+        $this->detailProjectId = $projectId;
+        $this->detailProject = Project::select('project_id','title','description','created_at')
+            ->find($projectId);
+    }
+
+    public function closeDetail(): void
+    {
+        $this->detailProjectId = null;
+        $this->detailProject = null;
     }
 }
 

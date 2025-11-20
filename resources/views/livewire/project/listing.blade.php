@@ -32,6 +32,10 @@
                                 wire:click="delete({{ $project->project_id }})">
                             Delete
                         </button>
+                        <button class="border bg-gray-50 text-blue-900 font-semibold rounded m-3 p-2 hover:bg-gray-200"
+                                wire:click="showDetail({{ $project->project_id }})">
+                            Détail
+                        </button>
                     </div>
                 </div>
             </li>
@@ -48,6 +52,29 @@
                 @elseif($project_form == 'edit')
                     <livewire:project.edit :projectId="$editingProjectId" :key="'edit-project-' . $editingProjectId" />
                 @endif
+            </div>
+        </div>
+    @endif
+
+    @if ($detailProject)
+        <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div class="bg-white w-full max-w-lg rounded shadow p-6 flex flex-col gap-4">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-xl font-semibold">{{ $detailProject->title }}</h2>
+                    <button wire:click="closeDetail" class="text-gray-500 hover:text-gray-700">&times;</button>
+                </div>
+                <div class="text-sm text-gray-700 whitespace-pre-line">
+                    {{ $detailProject->description ?: 'Aucune description.' }}
+                </div>
+                <div class="text-xs text-gray-500">
+                    Créé le {{ $detailProject->created_at?->format('d/m/Y') }}
+                </div>
+                <div class="flex justify-end">
+                    <button wire:click="closeDetail"
+                            class="px-4 py-2 bg-blue-700 hover:bg-blue-600 text-gray-50 rounded">
+                        Fermer
+                    </button>
+                </div>
             </div>
         </div>
     @endif
