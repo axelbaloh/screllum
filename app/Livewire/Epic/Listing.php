@@ -7,11 +7,13 @@ use App\Models\Project;
 use App\Models\Userstory;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Reactive;
 use Livewire\Component;
 
 class Listing extends Component
 {
     public Project $project;
+    #[Reactive]
     public $search = '';
 
     public $showEpicForm = null;
@@ -30,6 +32,7 @@ class Listing extends Component
 
     public function render()
     {
+        // Pas de filtrage côté serveur, la recherche ne sert qu'au surlignage
         $epics = $this->project->epics()->with(['userstories.sprints'])->get();
 
         return view('livewire.epic.listing', [

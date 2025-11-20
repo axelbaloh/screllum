@@ -8,12 +8,14 @@ use App\Models\User;
 use App\Models\Comment;
 use Livewire\Component;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Reactive;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
 
 class Listing extends Component
 {
     public Epic $epic;
+    #[Reactive]
     public $search = '';
 
     public $showUserstoryForm;
@@ -37,12 +39,13 @@ class Listing extends Component
 
     public function render()
     {
+        // On ne filtre pas côté requête, on surligne seulement dans la vue
         $userstories = $this->epic->userstories()->with('sprints')->get();
 
         // Vérifier que l'utilisateur n'est pas commentateur
         $roleName = DB::table('projects_users')
             ->join('roles', 'projects_users.role_id', '=', 'roles.role_id')
-            ->where('projects_users.project_id', $this->epic->project->project_id)
+            ->where('projects_users.project_id', "=", $this->epic->project->project_id)
             ->where('projects_users.user_id', auth()->id())
             ->value('roles.name');
 

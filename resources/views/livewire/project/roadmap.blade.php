@@ -1,18 +1,18 @@
-<div class="flex flex-col h-screen">
+<div class="flex flex-col h-screen overflow-hidden">
     {{-- Header --}}
-    <div id="banderole-projet" class="flex items-center gap-3 bg-blue-900 border-y-5 border-gray-50 p-2">
+    <div id="banderole-projet" class="flex items-center gap-3 bg-blue-900 border-y-5 border-gray-50 p-2 flex-shrink-0">
         <h2 class="text-3xl text-gray-50 m-1">{{ $project->title }} - Roadmap</h2>
         <input
             type="text"
             wire:model.live="search"
             placeholder="Rechercher epic ou userstory..."
-            class="flex-grow border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-white"
+            class="flex-grow border rounded px-3 py-2 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-white"
         />
     </div>
 
     <div class="flex flex-1 overflow-hidden">
         {{-- Sidebar --}}
-        <aside class="w-64 flex flex-col bg-blue-900 p-4 overflow-hidden">
+        <aside class="w-64 flex flex-col bg-blue-900 p-4 flex-shrink-0">
             <h3 class="text-lg font-semibold mb-4 text-gray-50">Navigation</h3>
             <nav class="space-y-2">
                 <a href="{{ route('projects') }}" class="block px-4 py-2 rounded bg-white text-gray-700 hover:bg-gray-200">
@@ -101,7 +101,7 @@
                                     @php
                                         $todoPercent = round(($todoCount / $totalTasks) * 100);
                                         $inProgressPercent = round(($inProgressCount / $totalTasks) * 100);
-                                        $donePercent = round(($doneCount / $totalTasks) * 100);
+                                        $donePercent = 100 - $todoPercent - $inProgressPercent; // Ajuster pour éviter les problèmes d'arrondi
                                     @endphp
                                     <div class="relative w-64 h-64">
                                         <svg viewBox="0 0 100 100" class="transform -rotate-90">
@@ -213,7 +213,7 @@
                                     <span class="text-sm text-gray-500">({{ $epic->userstories->count() }} user stories)</span>
                                 </div>
                                 <div class="text-right">
-                                    <div class="text-2xl font-bold text-{{ $epic->progress == 100 ? 'green' : 'blue' }}-600">
+                                    <div class="text-2xl font-bold {{ $epic->progress == 100 ? 'text-green-600' : 'text-blue-600' }}">
                                         {{ $epic->progress }}%
                                     </div>
                                     <div class="text-xs text-gray-500">Complété</div>
@@ -222,9 +222,7 @@
 
                             {{-- Barre de progression --}}
                             <div class="w-full bg-gray-200 rounded-full h-3 mb-4">
-                                <div class="bg-{{ $epic->progress == 100 ? 'green' : 'blue' }}-600 h-3 rounded-full transition-all duration-300"
-                                     style="width: {{ $epic->progress }}%">
-                                </div>
+                                <div class="h-3 rounded-full transition-all duration-300 {{ $epic->progress == 100 ? 'bg-green-600' : 'bg-blue-600' }}" style="width: {{ $epic->progress }}%"></div>
                             </div>
 
                             @if($epic->description)
@@ -261,12 +259,14 @@
                                         });
                                         $count = $storiesInSprint->count();
 
-                                        // Compter les tâches par état
+                                        // Compter les tâches par état (null => première colonne)
                                         $statesCounts = [];
+                                        $firstId = $firstStateId ?? ($states->first()->state_id ?? null);
                                         foreach($states as $state) {
-                                            $statesCounts[$state->name] = $storiesInSprint->filter(function($story) use ($sprint, $state) {
+                                            $statesCounts[$state->name] = $storiesInSprint->filter(function($story) use ($sprint, $state, $firstId) {
                                                 $pivot = $story->sprints->where('sprint_id', $sprint->sprint_id)->first()?->pivot;
-                                                return $pivot && $pivot->state_id == $state->state_id;
+                                                $pivotState = $pivot ? ($pivot->state_id ?? $firstId) : null;
+                                                return $pivotState === $state->state_id;
                                             })->count();
                                         }
                                     @endphp

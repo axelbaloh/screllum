@@ -1,5 +1,8 @@
-<div>
-    <div class="bg-white p-6 rounded-lg shadow-lg max-w-2xl mx-auto">
+<div x-data="{ show: true }"
+     @close-share-modal.window="show = false"
+     x-show="show"
+     x-transition>
+    <div class="bg-white p-6 rounded-lg shadow-lg max-w-2xl mx-auto" @click.stop>
         <div class="flex justify-between items-center mb-4">
             <h3 class="text-xl font-bold">Partager le projet : {{ $project->title }}</h3>
             <button wire:click="closeModal" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>

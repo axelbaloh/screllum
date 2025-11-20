@@ -1,6 +1,6 @@
-<div class="flex flex-col">
+<div class="flex flex-col h-screen overflow-hidden">
 
-    <div id="banderole-projet" class="flex items-center gap-3 bg-blue-900 border-y-5 border-gray-50 p-2">
+    <div id="banderole-projet" class="flex items-center gap-3 bg-blue-900 border-y-5 border-gray-50 p-2 flex-shrink-0">
         <h2 class="text-3xl text-gray-50 m-1">{{ $project->title }}</h2>
         <input
             type="text"
@@ -42,9 +42,9 @@
         @endif
     </div>
 
-    <div class="flex">
+    <div class="flex flex-1 overflow-hidden">
         {{-- Aside navigation --}}
-        <aside class="w-64 flex flex-col bg-blue-900 p-4 h-screen overflow-hidden">
+        <aside class="w-64 flex flex-col bg-blue-900 p-4 flex-shrink-0">
             <h3 class="text-lg font-semibold mb-4 text-gray-50">Navigation</h3>
             <nav class="space-y-2">
                 <a href="{{ route('projects') }}" class="block px-4 py-2 rounded bg-white text-gray-700 hover:bg-gray-200">
@@ -62,17 +62,16 @@
         </aside>
 
         {{-- Main content --}}
-        <div class="flex-1 p-6 overflow-x-auto">
-            <div class="flex gap-8 items-start">
+        <div class="flex-1 overflow-auto">
+            <div class="flex gap-8 items-start p-6 min-w-max">
                 {{-- Epics Section --}}
-                <div class="flex-shrink-0 overflow-x-auto">
+                <div class="flex-shrink-0">
                     <livewire:epic.listing :project="$project" :search="$search" :key="'epic-listing-' . $project->project_id" />
                 </div>
 
                 {{-- Sprints Section --}}
-                <div class="flex-shrink-0">
-                    <div class="space-y-4 flex gap-8">
-                        @forelse ($sprints as $sprint)
+                <div class="flex gap-8">
+                    @forelse ($sprints as $sprint)
                             <div class="border p-3 bg-gray-500 rounded relative" style="width: 900px;">
                                 <div class="flex items-center justify-between mb-2">
                                     <strong class="text-lg text-gray-50">{{ $sprint->name }}</strong>
@@ -96,7 +95,6 @@
                         @empty
                             <div class="text-sm text-gray-600">Aucun sprint pour ce projet.</div>
                         @endforelse
-                    </div>
                 </div>
             </div>
         </div>

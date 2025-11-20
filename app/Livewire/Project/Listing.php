@@ -8,13 +8,14 @@ use Livewire\Component;
 use Livewire\Attributes\On;
 use Illuminate\Support\Facades\Gate;
 
+
 class Listing extends Component
 {
     public ProjectForm $form;
     public $project_form;
     public ?int $editingProjectId = null;
     public ?int $detailProjectId = null;
-    public ?\App\Models\Project $detailProject = null;
+    public ?Project $detailProject = null;
     public $search = '';
 
     public function render()

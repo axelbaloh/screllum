@@ -46,7 +46,7 @@
         </section>
 
         <div class="mt-8">
-            <a href="{{ route('welcome') }}" class="text-blue-600 hover:underline">← Retour à l'accueil</a>
+            <a href="{{ auth()->check() ? route('projects') : route('welcome') }}" class="text-blue-600 hover:underline">← Retour à l'accueil</a>
         </div>
     </main>
     <footer class="bg-gray-100 p-4 text-center text-sm text-gray-600 mt-12">

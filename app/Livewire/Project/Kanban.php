@@ -26,20 +26,7 @@ class Kanban extends Component
 
     public function render()
     {
-        $epicsQuery = $this->project->epics()->with(['userstories.sprints']);
-
-        if (!empty($this->search)) {
-            $epicsQuery->where(function($q) {
-                $q->where('name', 'like', '%' . $this->search . '%')
-                  ->orWhere('description', 'like', '%' . $this->search . '%')
-                  ->orWhereHas('userstories', function($uq) {
-                      $uq->where('name', 'like', '%' . $this->search . '%')
-                         ->orWhere('description', 'like', '%' . $this->search . '%');
-                  });
-            });
-        }
-
-        $epics = $epicsQuery->get();
+        // Pas de filtrage côté serveur: le surlignage par nom d'epic est géré dans les vues
 
         $sprints = $this->project->sprints()->get();
 

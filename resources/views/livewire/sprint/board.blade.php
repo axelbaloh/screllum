@@ -9,8 +9,8 @@
         @foreach ($states as $state)
             <div class="bg-white border rounded p-2">
                 <div class="font-semibold mb-2 flex items-center justify-between">
-                    <span class="text-gray-50">{{ ucfirst($state->name) }}</span>
-                    <span class="text-xs text-gray-50">{{ count($grouped[$state->state_id] ?? []) }}</span>
+                    <span class="text-gray-700">{{ ucfirst($state->name) }}</span>
+                    <span class="text-xs text-gray-600">{{ count($grouped[$state->state_id] ?? []) }}</span>
                 </div>
                 <div class="space-y-2 min-h-24 p-1 rounded">
                     @forelse ($grouped[$state->state_id] as $us)

@@ -29,6 +29,7 @@ class Board extends Component
 
         $this->sprint->userstories()->updateExistingPivot($storyId, ['state_id' => $stateId]);
         $this->refreshBoard();
+        $this->dispatch('userstory-state-updated');
     }
 
     public function moveStoryFromBoard(int $storyId, ?int $fromSprintId, int $stateId): void
@@ -56,6 +57,7 @@ class Board extends Component
         }
 
         $this->refreshBoard();
+        $this->dispatch('userstory-state-updated');
     }
 
     #[On('sprint-board-refresh')]

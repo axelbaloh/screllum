@@ -115,16 +115,12 @@ class Share extends Component
             'role_id' => $this->selectedRoleId,
         ]);
 
-        // Reset et feedback
-        $this->selectedUserId = null;
-        $this->selectedRoleId = null;
-        $this->searchTerm = '';
-        $this->errorMessage = '';
-        $this->successMessage = "Utilisateur ajouté au projet.";
-
-        // Rafraîchir + fermer
+        // Dispatch les événements immédiatement
         $this->dispatch('user-added');
         $this->dispatch('close-share-modal');
+
+        // Reset après pour éviter les problèmes
+        $this->reset(['selectedUserId', 'selectedRoleId', 'searchTerm', 'errorMessage', 'successMessage']);
     }
     public function render()
     {
