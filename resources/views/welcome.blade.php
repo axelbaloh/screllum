@@ -6,7 +6,7 @@
     <title>Screllum | Accueil</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-blue-900 flex flex-col min-h-screen">
+<body class="bg-blue-900 flex flex-col min-h-screen overflow-hidden">
     <div class="flex flex-1 justify-around items-center">
         <main class="w-1/3 max-w-md p-8 pr-0 flex flex-col justify-center">
             <h1 class="text-center text-gray-100 text-6xl m-2">Screllum</h1>
@@ -25,7 +25,7 @@
         </aside>
     </div>
     <footer class="bg-gray-100 p-6 text-center text-sm text-gray-600 border-t">
-        <div class="flex justify-center gap-6 mb-2">
+        <div class="flex justify-center gap-6 mb-3">
             <a href="{{ route('accessibility') }}" class="hover:text-blue-600 hover:underline">Accessibilité</a>
             <a href="{{ route('cgu') }}" class="hover:text-blue-600 hover:underline">CGU</a>
             <a href="{{ route('rgpd') }}" class="hover:text-blue-600 hover:underline">RGPD</a>
