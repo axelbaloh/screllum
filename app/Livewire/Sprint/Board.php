@@ -7,6 +7,7 @@ use Livewire\Attributes\On;
 use App\Models\Sprint;
 use App\Models\State;
 use App\Models\Userstory;
+use Illuminate\Support\Facades\DB;
 
 class Board extends Component
 {
@@ -19,6 +20,9 @@ class Board extends Component
 
     public function moveStory(int $storyId, int $stateId): void
     {
+        if (!$this->canChangeState()) {
+            return;
+        }
         if (!State::where('state_id', $stateId)->exists()) {
             return;
         }
@@ -29,6 +33,9 @@ class Board extends Component
 
     public function moveStoryFromBoard(int $storyId, ?int $fromSprintId, int $stateId): void
     {
+        if (!$this->canChangeState()) {
+            return;
+        }
         if (!State::where('state_id', $stateId)->exists()) {
             return;
         }
@@ -83,9 +90,28 @@ class Board extends Component
             });
         }
 
+        // Rôle utilisateur sur le projet (bloquer commentateur)
+        $roleName = DB::table('projects_users')
+            ->join('roles', 'projects_users.role_id', '=', 'roles.role_id')
+            ->where('projects_users.project_id', $this->sprint->project_id)
+            ->where('projects_users.user_id', auth()->id())
+            ->value('roles.name');
+        $canChangeState = $roleName && $roleName !== 'commentateur';
+
         return view('livewire.sprint.board', [
             'states' => $this->states,
             'grouped' => $grouped,
+            'canChangeState' => $canChangeState,
         ]);
+    }
+
+    private function canChangeState(): bool
+    {
+        $roleName = DB::table('projects_users')
+            ->join('roles', 'projects_users.role_id', '=', 'roles.role_id')
+            ->where('projects_users.project_id', $this->sprint->project_id)
+            ->where('projects_users.user_id', auth()->id())
+            ->value('roles.name');
+        return $roleName && $roleName !== 'commentateur';
     }
 }

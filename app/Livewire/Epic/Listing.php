@@ -23,6 +23,11 @@ class Listing extends Component
     public $showUserstoryForm = null;
     public ?int $editingUserstoryEpicId = null;
 
+    private function setSelectedEpic(int $epicId): void
+    {
+        $this->selectedEpic = Epic::with('userstories')->find($epicId);
+    }
+
     public function render()
     {
         $epics = $this->project->epics()->with(['userstories.sprints'])->get();
@@ -68,7 +73,7 @@ class Listing extends Component
 
     public function viewEpicDetail(int $epicId)
     {
-        $this->selectedEpic = Epic::with('userstories')->find($epicId);
+        $this->setSelectedEpic($epicId);
         $this->showEpicDetail = true;
         $this->openDropdownEpicId = null;
     }
@@ -84,5 +89,13 @@ class Listing extends Component
     public function closeUserstoryForm()
     {
         $this->showUserstoryForm = null;
+    }
+
+    #[On('comment-created')]
+    public function refreshSelectedEpicAfterComment()
+    {
+        if ($this->selectedEpic) {
+            $this->setSelectedEpic($this->selectedEpic->epic_id);
+        }
     }
 }

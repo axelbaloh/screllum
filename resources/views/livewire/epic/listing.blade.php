@@ -33,17 +33,22 @@
 
     {{-- Epic Form (Edit only) --}}
     @if ($showEpicForm == 'edit')
-        <x-modal wire:model="showEpicForm">
-            <livewire:epic.edit :epicId="$editingEpicId" :key="'edit-epic-' . $editingEpicId" />
-        </x-modal>
+        <div class="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-30" wire:click.self="$set('showEpicForm', null)">
+            <div class="bg-white p-5 relative max-w-xl w-full rounded-lg">
+                <button type="button" class="absolute top-2 right-2 text-gray-600 hover:text-gray-900" wire:click="$set('showEpicForm', null)">✕</button>
+                <livewire:epic.edit :epicId="$editingEpicId" :key="'edit-epic-' . $editingEpicId" />
+            </div>
+        </div>
     @endif
 
     {{-- Epic Detail --}}
     @if ($showEpicDetail && $selectedEpic)
-        <x-modal wire:model="showEpicDetail">
-            <h2 class="text-2xl font-bold mb-4">{{ $selectedEpic->name }}</h2>
+        <div class="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-30" wire:click.self="$set('showEpicDetail', false)">
+            <div class="bg-white p-6 relative max-w-2xl w-full rounded-lg">
+                <button type="button" class="absolute top-2 right-2 text-gray-600 hover:text-gray-900" wire:click="$set('showEpicDetail', false)">✕</button>
+                <h2 class="text-2xl font-bold mb-4">{{ $selectedEpic->name }}</h2>
 
-            <div class="space-y-4">
+                <div class="space-y-4">
                 <div>
                     <h3 class="font-semibold text-gray-700">Description</h3>
                     <p class="text-gray-600">{{ $selectedEpic->description ?? 'Aucune description' }}</p>
@@ -71,14 +76,21 @@
                         <p class="text-gray-500 italic">Aucune user story</p>
                     @endif
                 </div>
+                <div class="pt-4 border-t">
+                    <livewire:comment.listing :epicId="$selectedEpic->epic_id" :key="'detail-epic-comments-' . $selectedEpic->epic_id" />
+                </div>
             </div>
-        </x-modal>
+        </div>
     @endif
 
     {{-- Userstory Form --}}
     @if ($showUserstoryForm)
-        <x-modal wire:model="showUserstoryForm">
-            <livewire:userstory.create :epicId="$editingUserstoryEpicId" :key="'create-userstory-' . $editingUserstoryEpicId" />
-        </x-modal>
+        <div class="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-30" wire:click.self="$set('showUserstoryForm', null)">
+            <div class="bg-white p-5 relative max-w-xl w-full rounded-lg">
+                <button type="button" class="absolute top-2 right-2 text-gray-600 hover:text-gray-900" wire:click="$set('showUserstoryForm', null)">✕</button>
+                <livewire:userstory.create :epicId="$editingUserstoryEpicId" :key="'create-userstory-' . $editingUserstoryEpicId" />
+            </div>
+        </div>
     @endif
+
 </div>

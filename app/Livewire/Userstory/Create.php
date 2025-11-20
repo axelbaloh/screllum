@@ -26,7 +26,7 @@ class Create extends Component
         if (!$this->initialized) {
             $this->form->epic_id = $this->epicId;
             $this->states = State::orderBy('state_id')->get();
-            $this->assign_state_id = $this->states->first()?->state_id;
+            $this->assign_state_id = null;
             $epic = Epic::with('project.sprints')->find($this->epicId);
             $this->sprints = $epic?->project?->sprints ?? collect();
             $this->initialized = true;

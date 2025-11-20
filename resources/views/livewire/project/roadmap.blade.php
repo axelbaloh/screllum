@@ -149,35 +149,51 @@
                     </div>
                 </div>
 
-                {{-- Timeline des sprints --}}
+                {{-- Calendrier hebdomadaire des sprints --}}
                 <div class="mb-8">
-                    <h3 class="text-2xl font-bold mb-4 text-gray-800">Timeline des Sprints</h3>
-                    <div class="relative">
-                        {{-- Ligne de temps --}}
-                        <div class="absolute top-8 left-0 right-0 h-1 bg-gray-300"></div>
-
-                        <div class="flex justify-between relative">
-                            @foreach($sprints as $sprint)
-                                <div class="flex flex-col items-center" style="flex: 1;">
-                                    {{-- Point sur la timeline --}}
-                                    <div class="w-4 h-4 bg-blue-600 rounded-full border-4 border-white shadow-lg z-10"></div>
-
-                                    {{-- Info du sprint --}}
-                                    <div class="mt-4 text-center bg-white border-2 border-blue-600 rounded-lg p-3 shadow-md min-w-[150px]">
-                                        <div class="font-bold text-blue-900">{{ $sprint->name }}</div>
-                                        <div class="text-xs text-gray-600 mt-1">
-                                            {{ $sprint->start_date->format('d/m/Y') }}
-                                        </div>
-                                        <div class="text-xs text-gray-600">
-                                            {{ $sprint->end_date->format('d/m/Y') }}
-                                        </div>
-                                        <div class="text-xs text-blue-600 font-semibold mt-1">
-                                            {{ $sprint->userstories->count() }} tâche(s)
-                                        </div>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
+                    <h3 class="text-2xl font-bold mb-4 text-gray-800">Calendrier des Sprints</h3>
+                    @php
+                        $first = $sprints->min('start_date');
+                        $last = $sprints->max('end_date');
+                        $start = \Carbon\Carbon::parse($first)->startOfWeek();
+                        $end = \Carbon\Carbon::parse($last)->endOfWeek();
+                        $weeks = [];
+                        $current = $start->copy();
+                        while ($current <= $end) {
+                            $weeks[] = $current->copy();
+                            $current->addWeek();
+                        }
+                    @endphp
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full border-collapse">
+                            <thead>
+                                <tr>
+                                    @foreach($weeks as $week)
+                                        <th class="px-4 py-2 text-xs font-bold text-blue-900 bg-blue-50 border">Semaine {{ $week->isoWeek() }}<br><span class="text-gray-500">{{ $week->format('d/m') }} - {{ $week->copy()->endOfWeek()->format('d/m') }}</span></th>
+                                    @endforeach
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    @foreach($weeks as $week)
+                                        <td class="align-top px-4 py-2 border bg-white min-w-[120px]">
+                                            @foreach($sprints as $sprint)
+                                                @php
+                                                        $sprintStart = \Carbon\Carbon::parse($sprint->start_date)->startOfWeek();
+                                                        $sprintEnd = \Carbon\Carbon::parse($sprint->end_date)->endOfWeek();
+                                                @endphp
+                                                @if($week >= $sprintStart && $week <= $sprintEnd)
+                                                    <div class="mb-2 p-2 rounded bg-blue-100 border border-blue-400 shadow text-blue-900 text-xs font-semibold">
+                                                        {{ $sprint->name }}<br>
+                                                        <span class="text-gray-600">{{ $sprint->start_date->format('d/m') }} → {{ $sprint->end_date->format('d/m') }}</span>
+                                                    </div>
+                                                @endif
+                                            @endforeach
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
 

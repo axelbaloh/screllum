@@ -29,5 +29,27 @@ class Epic extends Model
     {
         return $this->hasMany(Comment::class, 'epic_id');
     }
+
+    /**
+     * Retourne true si toutes les userstories de l'epic sont dans l'état "terminée" (state.name = "terminée")
+     */
+    public function isFinished(): bool
+    {
+        // Récupérer l'id de l'état "terminée"
+        $finishedState = \App\Models\State::where('name', 'terminée')->first();
+        if (!$finishedState) return false;
+
+        // Pour chaque userstory, vérifier si elle a au moins une association avec state_id = terminée
+        foreach ($this->userstories as $userstory) {
+            $pivot = \DB::table('userstories_sprints')
+                ->where('story_id', $userstory->story_id)
+                ->where('state_id', $finishedState->state_id)
+                ->first();
+            if (!$pivot) {
+                return false;
+            }
+        }
+        return true;
+    }
 }
 

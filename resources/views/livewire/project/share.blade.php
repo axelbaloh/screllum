@@ -48,7 +48,7 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Rôle</label>
                 <select
-                    wire:model="selectedRoleId"
+                    wire:model.live="selectedRoleId"
                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                     <option value="">Sélectionner un rôle...</option>
@@ -67,11 +67,14 @@
                 >
                     Annuler
                 </button>
+                {{-- Debug (temporaire) --}}
+
                 <button
-                    wire:click="shareProject"
-                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                    {{ (!$selectedUserId || !$selectedRoleId) ? 'disabled' : '' }}
-                    wire:loading.attr="disabled"
+                    type="button"
+                    wire:click.prevent="shareProject"
+                    @disabled(!$selectedUserId || !$selectedRoleId)
+                    class="px-4 py-2 rounded-lg flex items-center gap-2 transition-colors
+                           {{ ($selectedUserId && $selectedRoleId) ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-blue-600 text-white opacity-50 cursor-not-allowed' }}"
                 >
                     <span wire:loading.remove>Partager</span>
                     <span wire:loading>Ajout en cours...</span>

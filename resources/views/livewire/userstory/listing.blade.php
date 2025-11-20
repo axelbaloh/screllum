@@ -41,16 +41,20 @@
                 <h2 class="text-2xl font-bold mb-4">{{ $selectedUserstory->name }}</h2>
 
                 <!-- Action buttons -->
-                @if($canManageUserstory)
-                    <div class="flex gap-2 mb-4">
+                <div class="flex gap-2 mb-4">
+                    @if($canCreateComment)
+                        <button wire:click="commentStory({{ $selectedUserstory->story_id }})" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
+                            Commenter
+                        </button>
+                    @elseif($canManageUserstory)
                         <button wire:click="editUserstory({{ $selectedUserstory->story_id }})" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
                             Modifier
                         </button>
                         <button wire:click="deleteUserstory({{ $selectedUserstory->story_id }})" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600">
                             Supprimer
                         </button>
-                    </div>
-                @endif
+                    @endif
+                </div>
 
                 <div class="space-y-4">
                     <div>
@@ -78,6 +82,9 @@
 
                     <div>
                         <h3 class="font-semibold text-gray-700 mb-2">Membres assignés</h3>
+                        @if($assignmentError)
+                            <p class="text-red-600 text-xs mb-2">{{ $assignmentError }}</p>
+                        @endif
 
                         {{-- Liste des membres déjà assignés --}}
                         @if($selectedUserstory->users->count() > 0)
@@ -127,7 +134,20 @@
                             @endif
                         </div>
                     </div>
+                    <div class="pt-4 border-t">
+                        <livewire:comment.listing :storyId="$selectedUserstory->story_id" :key="'detail-story-comments-' . $selectedUserstory->story_id" />
+                    </div>
                 </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Comment Modal for Userstory --}}
+    @if($showCommentStoryModal && $commentStoryId)
+        <div class="fixed top-0 left-0 w-screen h-screen bg-black/50 flex items-center justify-center z-30" wire:click.self="$set('showCommentStoryModal', false)">
+            <div class="bg-white p-5 relative max-w-xl w-full rounded-lg">
+                <button type="button" class="absolute top-2 right-2 text-gray-600 hover:text-gray-900" wire:click="$set('showCommentStoryModal', false)">✕</button>
+                <livewire:comment.listing :storyId="$commentStoryId" :key="'story-comment-listing-' . $commentStoryId" />
             </div>
         </div>
     @endif

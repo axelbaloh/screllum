@@ -1,4 +1,10 @@
+
 <div class="mt-2">
+    <div class="grid grid-cols-3 gap-3 mb-2">
+        @foreach ($states as $state)
+            <div class="text-center font-bold text-lg text-gray-50">{{ ucfirst($state->name) }}</div>
+        @endforeach
+    </div>
     <div class="grid grid-cols-3 gap-3">
         @foreach ($states as $state)
             <div class="bg-white border rounded p-2">
@@ -13,13 +19,21 @@
                             <div class="flex items-center justify-between mb-1">
                                 <div class="truncate mr-2">{{ $us->name }}</div>
                                 <div>
-                                <select class="text-sm border rounded px-1 py-0.5" wire:change="moveStory({{ $us->story_id }}, $event.target.value)">
-                                    @foreach ($states as $opt)
-                                        <option value="{{ $opt->state_id }}" @selected(($us->pivot->state_id ?? null) === $opt->state_id)>
-                                            {{ ucfirst($opt->name) }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                    @if($canChangeState)
+                                        <select class="text-sm border rounded px-1 py-0.5" wire:change="moveStory({{ $us->story_id }}, $event.target.value)">
+                                            @foreach ($states as $opt)
+                                                <option value="{{ $opt->state_id }}" @selected(($us->pivot->state_id ?? null) === $opt->state_id)>
+                                                    {{ ucfirst($opt->name) }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    @else
+                                        @php
+                                            $currentStateId = $us->pivot->state_id ?? optional($states->first())->state_id;
+                                            $currentStateName = optional($states->firstWhere('state_id', $currentStateId))->name ?? 'N/A';
+                                        @endphp
+                                        <span class="text-xs text-gray-500 bg-gray-100 border rounded px-2 py-1">{{ ucfirst($currentStateName) }}</span>
+                                    @endif
                                 </div>
                             </div>
                             @if($us->epic)

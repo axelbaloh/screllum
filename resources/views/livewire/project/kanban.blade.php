@@ -1,5 +1,3 @@
-
-
 <div class="flex flex-col">
 
     <div id="banderole-projet" class="flex items-center gap-3 bg-blue-900 border-y-5 border-gray-50 p-2">
@@ -27,7 +25,7 @@
                     $remainingCount = max(0, $members->count() - 4);
                 @endphp
                 @foreach($displayedMembers as $index => $member)
-                    <div class="w-8 h-8 rounded-full {{ $colors[$index % count($colors)] }} border-2 border-white flex items-center justify-center text-white text-sm font-bold" title="{{ $member->firstname }} {{ $member->name }}">
+                    <div class="w-8 h-8 rounded-full {{ $colors[$index % count($colors)] }} border-2 {{ $member->id === auth()->id() ? 'border-green-500' : 'border-white' }} flex items-center justify-center text-white text-sm font-bold" title="{{ $member->firstname }} {{ $member->name }}">
                         {{ strtoupper($member->name[0]) }}
                     </div>
                 @endforeach
@@ -39,7 +37,9 @@
             </div>
         </div>
 
-        <button wire:click="openShareModal" class="border bg-gray-50 text-blue-900 font-semibold rounded px-4 py-2 hover:bg-gray-200">Partager</button>
+        @if($canShare)
+            <button onclick="@this.call('openShareModal')" class="border bg-gray-50 text-blue-900 font-semibold rounded px-4 py-2 hover:bg-gray-200 cursor-pointer">Partager</button>
+        @endif
     </div>
 
     <div class="flex">
@@ -77,7 +77,7 @@
                                 <div class="flex items-center justify-between mb-2">
                                     <strong class="text-lg text-gray-50">{{ $sprint->name }}</strong>
                                     <div class="flex items-center gap-2">
-                                        <span class="text-sm text-gray-600">{{ optional($sprint->start_date)->format('d/m/Y') }} → {{ optional($sprint->end_date)->format('d/m/Y') }}</span>
+                                        <span class="text-sm text-gray-50">{{ optional($sprint->start_date)->format('d/m/Y') }} → {{ optional($sprint->end_date)->format('d/m/Y') }}</span>
                                         @if($canManageSprint)
                                             <div class="relative">
                                                 <button wire:click="toggleSprintDropdown({{ $sprint->sprint_id }})" class="border bg-gray-100 rounded px-2 py-1 hover:bg-gray-200">...</button>

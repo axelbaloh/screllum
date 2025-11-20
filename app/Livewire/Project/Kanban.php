@@ -9,6 +9,7 @@ use Livewire\Attributes\On;
 use Illuminate\Support\Facades\Gate;
 use App\Models\Sprint;
 use App\Models\Epic;
+use Illuminate\Support\Facades\DB;
 
 
 #[Layout('components.layout.base')]
@@ -42,7 +43,17 @@ class Kanban extends Component
 
         $sprints = $this->project->sprints()->get();
 
-        $members = $this->project->users()->get();
+        // Mettre l'utilisateur connecté en premier
+        $members = $this->project->users()->get()->sortByDesc(fn($u) => $u->id === auth()->id());
+
+        // Rôle de l'utilisateur sur ce projet (exclure seulement commentateur du partage)
+        $roleName = DB::table('projects_users')
+            ->join('roles', 'projects_users.role_id', '=', 'roles.role_id')
+            ->where('projects_users.project_id', $this->project->project_id)
+            ->where('projects_users.user_id', auth()->id())
+            ->value('roles.name');
+
+        $canShare = $roleName && $roleName !== 'commentateur';
 
         return view('livewire.project.kanban', [
             'project' => $this->project,
@@ -51,6 +62,7 @@ class Kanban extends Component
             'canCreateEpic' => Gate::allows('create', [Epic::class, $this->project]),
             'canCreateSprint' => Gate::allows('create', [Sprint::class, $this->project]),
             'canManageSprint' => Gate::allows('update', [Sprint::class, $this->project]),
+            'canShare' => $canShare,
         ]);
     }
 
@@ -110,13 +122,26 @@ class Kanban extends Component
 
     public function openShareModal()
     {
-        $this->showShareModal = true;
+        $roleName = DB::table('projects_users')
+            ->join('roles', 'projects_users.role_id', '=', 'roles.role_id')
+            ->where('projects_users.project_id', $this->project->project_id)
+            ->where('projects_users.user_id', auth()->id())
+            ->value('roles.name');
+        if ($roleName && $roleName !== 'commentateur') {
+            $this->showShareModal = true;
+        }
     }
 
     #[On('close-share-modal')]
-    #[On('user-added')]
     public function closeShareModal()
     {
         $this->showShareModal = false;
+    }
+
+    #[On('user-added')]
+    public function refreshAfterShare()
+    {
+        $this->showShareModal = false;
+        $this->project = Project::with('users')->find($this->project->project_id);
     }
 }

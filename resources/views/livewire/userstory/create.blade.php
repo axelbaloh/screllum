@@ -35,6 +35,7 @@
             <div>
                 <label class="block text-sm font-medium mb-1">État dans les sprints</label>
                 <select class="border rounded px-3 py-2 w-full" wire:model="assign_state_id">
+                    <option value="">-- Aucun état --</option>
                     @foreach ($states as $st)
                         <option value="{{ $st->state_id }}">{{ ucfirst($st->name) }}</option>
                     @endforeach
