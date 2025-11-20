@@ -24,5 +24,13 @@
             <img class="mx-auto mt-10 w-150" src="{{ asset('images/gestion_de_projet.webp') }}"/>
         </aside>
     </div>
+    <footer class="bg-gray-100 p-6 text-center text-sm text-gray-600 border-t">
+        <div class="flex justify-center gap-6 mb-2">
+            <a href="{{ route('accessibility') }}" class="hover:text-blue-600 hover:underline">Accessibilité</a>
+            <a href="{{ route('cgu') }}" class="hover:text-blue-600 hover:underline">CGU</a>
+            <a href="{{ route('rgpd') }}" class="hover:text-blue-600 hover:underline">RGPD</a>
+            <p>&copy; {{ date('Y') }} Screllum. Tous droits réservés.</p>
+        </div>
+    </footer>
 </body>
 </html>

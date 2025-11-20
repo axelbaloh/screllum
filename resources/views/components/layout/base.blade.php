@@ -6,8 +6,8 @@
     <title>{{ $title ?? 'Screllum' }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
-    <header class="bg-blue-900 p-5 flex justify-between items-center">
+<body class="flex flex-col h-screen overflow-hidden">
+    <header class="bg-blue-900 p-5 flex justify-between items-center flex-shrink-0">
         <h1 class="text-white text-4xl">Screllum</h1>
         @auth
             <div class="flex items-center gap-4">
@@ -19,12 +19,16 @@
             </div>
         @endauth
     </header>
-    <main>
+    <main class="flex-1 overflow-y-auto">
         {{ $slot }}
     </main>
-    <footer>
-
+    <footer class="bg-gray-100 p-6 text-center text-sm text-gray-600 border-t flex-shrink-0">
+        <div class="flex justify-center gap-6 mb-3">
+            <a href="{{ route('accessibility') }}" class="hover:text-blue-600 hover:underline">Accessibilité</a>
+            <a href="{{ route('cgu') }}" class="hover:text-blue-600 hover:underline">CGU</a>
+            <a href="{{ route('rgpd') }}" class="hover:text-blue-600 hover:underline">RGPD</a>
+        </div>
+        <p>&copy; {{ date('Y') }} Screllum. Tous droits réservés.</p>
     </footer>
-    @script
 </body>
 </html>

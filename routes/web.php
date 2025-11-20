@@ -16,6 +16,10 @@ Route::post('/connexion', [UserController::class, 'login'])->name('login');
 Route::get('/inscription', [UserController::class, 'create'])->name('inscription');
 Route::post('/inscription', [UserController::class, 'store'])->name('signup');
 
+Route::get('/accessibilite', fn () => view('accessibility'))->name('accessibility');
+Route::get('/cgu', fn () => view('cgu'))->name('cgu');
+Route::get('/rgpd', fn () => view('rgpd'))->name('rgpd');
+
 Route::group([
     'middleware' => 'auth',
 ], function () {

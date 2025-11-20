@@ -28,8 +28,13 @@
         </form>
         <a href="{{ route('inscription') }}" class="text-white mt-4 underline">Don't have an account? Sign up</a>
     </main>
-    <footer class="py-4">
-        <p class="text-center text-gray-100 mt-10">© 2025 Screllum. All rights reserved.</p>
+    <footer class="bg-gray-100 p-6 text-center text-sm text-gray-600 border-t">
+        <div class="flex justify-center gap-6 mb-2">
+            <a href="{{ route('accessibility') }}" class="hover:text-blue-600 hover:underline">Accessibilité</a>
+            <a href="{{ route('cgu') }}" class="hover:text-blue-600 hover:underline">CGU</a>
+            <a href="{{ route('rgpd') }}" class="hover:text-blue-600 hover:underline">RGPD</a>
+        </div>
+        <p>&copy; {{ date('Y') }} Screllum. Tous droits réservés.</p>
     </footer>
 </body>
 </html>
