@@ -84,7 +84,7 @@
                                                 @if ($openDropdownSprintId === $sprint->sprint_id)
                                                     <div class="absolute right-0 mt-1 w-48 bg-white border rounded-lg shadow-lg z-10">
                                                         <button wire:click="editSprint({{ $sprint->sprint_id }})" class="block w-full text-left px-4 py-2 hover:bg-gray-100 rounded-t-lg">Modifier</button>
-                                                        <button wire:click="deleteSprint({{ $sprint->sprint_id }})" class="block w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 rounded-b-lg">Supprimer</button>
+                                                        <button wire:click="deleteSprint({{ $sprint->sprint_id }})" class="border bg-red-600 text-white font-semibold rounded m-3 p-2 hover:bg-red-700">Supprimer</button>
                                                     </div>
                                                 @endif
                                             </div>

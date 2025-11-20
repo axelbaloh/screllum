@@ -50,7 +50,7 @@
                         <button wire:click="editUserstory({{ $selectedUserstory->story_id }})" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
                             Modifier
                         </button>
-                        <button wire:click="deleteUserstory({{ $selectedUserstory->story_id }})" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600">
+                        <button wire:click="deleteUserstory({{ $selectedUserstory->story_id }})" class="border bg-red-600 text-white font-semibold rounded m-3 p-2 hover:bg-red-700">
                             Supprimer
                         </button>
                     @endif

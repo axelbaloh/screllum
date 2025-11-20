@@ -44,7 +44,7 @@
                                     </button>
                                     <button
                                         wire:click="deleteComment({{ $comment->comment_id }})"
-                                        class="block w-full text-left px-3 py-2 hover:bg-red-50 text-red-600 rounded-b-lg text-sm"
+                                        class="border bg-red-600 text-white font-semibold rounded m-3 p-2 hover:bg-red-700"
                                     >
                                         Supprimer
                                     </button>

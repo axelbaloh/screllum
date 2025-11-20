@@ -10,10 +10,13 @@
     <header class="bg-blue-900 p-5 flex justify-between items-center">
         <h1 class="text-white text-4xl">Screllum</h1>
         @auth
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button class="border bg-gray-50 text-blue-900 font-semibold rounded m-3 p-2 hover:bg-gray-200" type="submit" class="bg-white">Logout</button>
-            </form>
+            <div class="flex items-center gap-4">
+                <span class="text-gray-50 font-semibold">{{ auth()->user()->firstname }} {{ auth()->user()->name }}</span>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button class="border bg-gray-50 text-blue-900 font-semibold rounded m-3 p-2 hover:bg-gray-200" type="submit">Logout</button>
+                </form>
+            </div>
         @endauth
     </header>
     <main>

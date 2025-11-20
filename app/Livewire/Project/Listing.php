@@ -6,6 +6,7 @@ use App\Models\Project;
 use App\Livewire\Forms\ProjectForm;
 use Livewire\Component;
 use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Gate;
 
 class Listing extends Component
 {
@@ -32,7 +33,15 @@ class Listing extends Component
         }
 
         $projects = $query->get();
-        return view('livewire.project.listing', ['projects' => $projects]);
+
+        // Map projects with admin permissions
+        $projectsWithPermissions = $projects->map(function($project) {
+            $project->canEdit = Gate::allows('update', $project);
+            $project->canDelete = Gate::allows('delete', $project);
+            return $project;
+        });
+
+        return view('livewire.project.listing', ['projects' => $projectsWithPermissions]);
     }
 
     #[On(['project-created', 'project-updated'])]
@@ -44,12 +53,15 @@ class Listing extends Component
 
     public function delete(Project $project)
     {
+        Gate::authorize('delete', $project);
         $project->delete();
         $this->dispatch('project-deleted', $project->project_id);
     }
 
     public function editProject(int $projectId)
     {
+        $project = Project::findOrFail($projectId);
+        Gate::authorize('update', $project);
         // Store the selected project id and open the edit modal
         $this->editingProjectId = $projectId;
         $this->project_form = 'edit';

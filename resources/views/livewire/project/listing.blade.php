@@ -24,14 +24,18 @@
                         </a>
                     </h3>
                     <div>
-                        <button class="border bg-gray-50 text-blue-900 font-semibold rounded m-3 p-2 hover:bg-gray-200"
-                                wire:click="editProject({{ $project->project_id }})">
-                            Edit
-                        </button>
-                        <button class="border bg-gray-50 text-blue-900 font-semibold rounded m-3 p-2 hover:bg-gray-200"
-                                wire:click="delete({{ $project->project_id }})">
-                            Delete
-                        </button>
+                        @if($project->canEdit)
+                            <button class="border bg-gray-50 text-blue-900 font-semibold rounded m-3 p-2 hover:bg-gray-200"
+                                    wire:click="editProject({{ $project->project_id }})">
+                                Edit
+                            </button>
+                        @endif
+                        @if($project->canDelete)
+                            <button class="border bg-red-600 text-white font-semibold rounded m-3 p-2 hover:bg-red-700"
+                                    wire:click="delete({{ $project->project_id }})">
+                                Delete
+                            </button>
+                        @endif
                         <button class="border bg-gray-50 text-blue-900 font-semibold rounded m-3 p-2 hover:bg-gray-200"
                                 wire:click="showDetail({{ $project->project_id }})">
                             Détail
